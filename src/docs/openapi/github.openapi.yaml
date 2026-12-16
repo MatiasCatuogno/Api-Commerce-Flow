@@ -1,0 +1,16 @@
+paths:
+  /github/login:
+    get:
+      operationId: githubLoginView
+      tags: [GitHub]
+      summary: Vista de acceso con GitHub
+      responses:
+        "200": {description: Renderiza github-login.handlebars}
+  /github/error:
+    get:
+      operationId: githubErrorView
+      tags: [GitHub]
+      summary: Vista de error de autenticación GitHub
+      responses:
+        "200":
+          description: Renderiza error.handlebars con mensaje de autenticación.

@@ -1,0 +1,46 @@
+section: utility_and_internal_functions
+utilities:
+  source: src/utils/utils.js
+  functions:
+    createHash:
+      input: password
+      output: bcrypt hash
+    isValidPassword:
+      input: [user, password]
+      output: bcrypt comparison boolean
+    generateJWToken:
+      input: user
+      output: JWT valid 7 days
+    passportCall:
+      input: strategy
+      output: Express middleware that invokes passport.authenticate
+    cookieExtractor:
+      input: req
+      output: jwtCookieToken value
+    middlewareLogger:
+      input: [req, res, next]
+      behavior: attaches Winston logger to req.logger
+    buildLogger:
+      behavior: uses console debug in development and console info plus error file in production
+passport:
+  source: src/config/passport_config.js
+  strategies:
+    current: JWT from jwtCookieToken
+    login: local email/password
+    register: local, creates cart and hashed user
+    github: GitHub OAuth, creates user/cart if absent
+  serialization: passport.serializeUser stores user._id
+mock_generator:
+  source: src/mocks/users_mock.js
+  function: generateMockUsers(quantity)
+  behavior: Generates Faker users with hashed fixed password and role public/admin.
+uploader:
+  source: src/utils/uploader.js
+  behavior: Multer stores petImage, documents or others under src/public folders.
+  filename: timestamp-originalname
+current_dto:
+  source: src/services/dto/current_dto.js
+  fields: [name, email, age, loggedby, isAdmin, role, cart]
+user_dto:
+  source: src/services/dto/User.dto.js
+  fields: [name, email, age, loggedby, isAdmin, role, cart, last_connection]

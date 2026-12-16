@@ -1,0 +1,41 @@
+domain: application_views
+source:
+  router: src/routes/viewExtend_router.js
+  controller: src/controllers/view_controller.js
+  views: src/views/*.handlebars
+routes:
+  - operation: home
+    method: GET
+    path: /
+    policies: ["", PUBLIC, ADMIN]
+    controller: getProductsController
+    query: {limit: integer, page: integer, query: category, sort: asc_or_desc}
+    service_call: ProductsService.getProducts(limit, page, query, sort)
+    response: {status: 200, render: home, data: products}
+  - operation: realtime_products
+    method: GET
+    path: /realtimeproducts
+    policies: ["", PUBLIC, ADMIN]
+    controller: realTimeProductsController
+    response: {status: 200, render: realtimeproducts}
+  - operation: cart_details
+    method: GET
+    path: /carts/:cid
+    policies: [PUBLIC]
+    authentication: passportCall(current)
+    controller: getCartsByIdController
+    path_params: {cid: MongoDB ObjectId}
+    service_call: CartsService.getCartById(cid)
+    response: {status: 200, render: cart, data: cart}
+  - operation: product_details
+    method: GET
+    path: /products/:pid
+    policies: [PUBLIC, ADMIN]
+    authentication: passportCall(current)
+    controller: getProductsByIdController
+    path_params: {pid: MongoDB ObjectId}
+    behavior: Usa req.user.cart._id para cargar el carrito asociado.
+    service_calls:
+      - CartsService.getCartById(user.cart._id)
+      - ProductsService.getProductById(pid)
+    response: {status: 200, render: product, data: [product, cart]}

@@ -1,0 +1,82 @@
+domain: sessions
+base_path: /api/sessions
+source:
+  router: src/routes/sessionExtend_router.js
+  controller: src/controllers/sessions_controller.js
+  passport: src/config/passport_config.js
+  middleware: src/middlewares/renewToken.js
+routes:
+  - operation: register
+    method: POST
+    path: /api/sessions/register
+    passport_strategy: register
+    controller: register
+    request_body:
+      required: [first_name, last_name, email, age, password]
+      properties:
+        first_name: string
+        last_name: string
+        email: string
+        age: number
+        password: string
+    behavior: Passport crea un carrito, hashea password y crea el usuario.
+    response:
+      status: 201
+      body: {status: success, message: Usuario creado con exito.}
+    failure_redirect: /api/sessions/fail-register
+  - operation: login
+    method: POST
+    path: /api/sessions/login
+    passport_strategy: login
+    controller: login
+    request_body:
+      required: [email, password]
+      properties: {email: string, password: string}
+    behavior: Passport valida credenciales; el controller consulta usuario poblado, valida password y genera JWT.
+    cookie:
+      name: jwtCookieToken
+      max_age_days: 7
+      http_only: true
+    response:
+      status: 200
+      body: {message: Login successfull}
+    failure_redirect: /api/sessions/fail-login
+    errors: [USER_NOT_FOUND, INVALID_CREDENTIALS]
+  - operation: current
+    method: GET
+    path: /api/sessions/current
+    controller: current
+    authentication: req.user cargado por renewTokenMiddleware o passport current.
+    response:
+      status: 200
+      body: {status: success, user: JWTUser}
+    errors: [USER_NOT_FOUND]
+  - operation: github_start
+    method: GET
+    path: /api/sessions/github
+    passport_strategy: github
+    controller: github
+    behavior: Redirecciona a GitHub OAuth con scope user:email.
+    response: {status: 200, body: {status: Success, message: Login exitoso}}
+  - operation: github_callback
+    method: GET
+    path: /api/sessions/githubcallback
+    passport_strategy: github
+    controller: githubCallback
+    behavior: Obtiene usuario, crea token JWT y redirige a /users.
+    cookie:
+      name: jwtCookieToken
+      max_age_days: 7
+      http_only: true
+    response: {status: 302, location: /users}
+    failure_redirect: /github/error
+  - operation: fail_login
+    method: GET
+    path: /api/sessions/fail-login
+    controller: failLogin
+    behavior: El controller intenta next(error), pero no recibe error definido en el alcance.
+  - operation: fail_register
+    method: GET
+    path: /api/sessions/fail-register
+    controller: failRegister
+    behavior: El controller intenta next(error), pero no recibe error definido en el alcance.

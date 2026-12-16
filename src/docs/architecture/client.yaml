@@ -1,0 +1,24 @@
+section: browser_functions
+source: src/public/javascript
+functions:
+  addtocart.js:
+    DOMContentLoaded: obtains #addtocart and attaches click handler
+    behavior: POST /api/carts/:cid/product/:pid with quantity 1
+  login.js:
+    submit_handler: serializes #loginForm and POST /api/sessions/login
+    behavior: redirects /users on status 200; alerts on 401
+  register.js:
+    submit_handler: serializes #registerForm and POST /api/sessions/register
+    behavior: redirects /users/login on status 201
+  payment.js:
+    DOMContentLoaded: obtains #gopay and attaches click handler
+    behavior: GET /api/carts/:cid/purchase and follows redirect
+  tickets.js:
+    DOMContentLoaded: obtains #tickets and attaches click handler
+    behavior: intended GET /users/ticket/:tid; route implementation currently differs from /users/tickets/:tid
+  realtimeproducts.js:
+    socket_listener: realtimeproducts renders product cards and select options
+    functions: [addProduct, limpiarSelectEliminarProducto, agregarItemEliminarProducto, deleteProduct]
+notes:
+  - addtocart.js sends quantity in body, but addProductToCartController ignores body and always increments one.
+  - tickets.js references cid without defining it and targets /users/ticket/:tid, while router exposes /users/tickets/:tid.

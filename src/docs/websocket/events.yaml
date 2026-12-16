@@ -1,0 +1,35 @@
+section: websocket
+source:
+  server: src/index.js
+  client: src/public/javascript/realtimeproducts.js
+transport: Socket.IO
+connection:
+  event: connection
+  behavior: Loads ProductsService.getProducts and emits realtimeproducts.
+events:
+  server_to_client:
+    realtimeproducts:
+      payload: array of products
+      trigger:
+        - On connection.
+        - After nuevoProducto.
+        - After deleteProduct.
+  client_to_server:
+    nuevoProducto:
+      payload:
+        title: string
+        description: string
+        stock: boolean
+        code: string
+        price: number
+        category: string
+        thumbnails: array
+      behavior: Calls ProductsService.addProduct and emits realtimeproducts.
+    deleteProduct:
+      payload: product ObjectId
+      behavior: Calls ProductsService.deleteProduct and emits realtimeproducts.
+client_functions:
+  addProduct: emits nuevoProducto and clears form
+  limpiarSelectEliminarProducto: clears product select
+  agregarItemEliminarProducto: appends select option
+  deleteProduct: emits deleteProduct and shows status

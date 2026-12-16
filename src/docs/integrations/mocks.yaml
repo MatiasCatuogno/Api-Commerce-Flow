@@ -1,0 +1,19 @@
+domain: mocks
+base_path: /api/mocks
+source:
+  router: src/routes/mocksExtend_router.js
+  controller: src/controllers/usersView_controller.js
+  generator: src/mocks/users_mock.js
+route:
+  operation: generate_mock_users
+  method: GET
+  path: /api/mocks/mockingusers
+  controller: usersViewMocks
+  behavior:
+    - Genera 1 usuario con Faker.
+    - Hashea password fijo.
+    - Inserta el usuario mediante UsersService.mockUsers.
+  response:
+    status: 200
+    body: {status: success, payload: array}
+  errors: [ERROR_GENERATING_USERS, ERROR_INSERT_USERS]

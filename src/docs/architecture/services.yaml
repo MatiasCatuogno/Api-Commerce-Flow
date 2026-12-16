@@ -1,0 +1,50 @@
+section: services_and_repositories
+factory: src/services/factory.js
+service_exports: src/services/services.js
+persistences:
+  mongodb:
+    initializer: initialiceMongoService
+    implementation: MongoSingleton.getInstance()
+    supported: true
+  other: unsupported
+repositories:
+  ProductsRepository:
+    source: src/services/repository/products_repository.js
+    methods: [getProducts, getProductById, addProduct, updateProduct, deleteProduct, checkStock, reduceStock]
+  CartsRepository:
+    source: src/services/repository/carts_repository.js
+    methods: [getCarts, getCartById, createCart, addProductToCart, updateCart, updateProductQuantity, clearCart, deleteProductCart]
+  TicketsRepository:
+    source: src/services/repository/tickets_repository.js
+    methods: [getTickets, getTicketById, generateTicketOrder]
+  UsersRepository:
+    source: src/services/repository/users_repository.js
+    methods: [getUsers, mockUsers, deleteUsers]
+dao_classes:
+  ProductsService:
+    source: src/services/dao/mongo/classes/products_dao.js
+    methods:
+      getProducts: paginate products by category and price sort
+      getProductById: findOne with lean
+      addProduct: create
+      updateProduct: updateOne with $set
+      deleteProduct: deleteOne and deletedCount
+      checkStock: returns product.stock
+      reduceStock: decrements stock and saves
+  CartsService:
+    source: src/services/dao/mongo/classes/carts_dao.js
+    methods:
+      getCarts: find populated carts
+      getCartById: findOne populated cart
+      createCart: creates empty products array
+      addProductToCart: increments or appends item
+      updateProductQuantity: updates existing item
+      updateCart: updateOne products
+      clearCart: sets products to empty array
+      deleteProductCart: filters product from cart
+  TicketsService:
+    source: src/services/dao/mongo/classes/tickets_dao.js
+    methods: [getTickets, getTicketById, generateTicketOrder]
+  UsersService:
+    source: src/services/dao/mongo/classes/users_dao.js
+    methods: [get, getBy, mockUsers, save, addDocuments, update, delete, deleteUsers]

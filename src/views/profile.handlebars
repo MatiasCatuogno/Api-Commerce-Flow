@@ -1,0 +1,35 @@
+<div>
+ <h1>Tu perfil (sin datos sensibles)</h1>
+ <p>Nombre y Apellido: {{user.name}}</p>
+ <p>Email: {{user.email}}</p>
+ <p>Edad: {{user.age}}</p>
+ <p>LoggedBy: {{user.loggedby}}</p>
+ <p>IdAdmin: {{user.isAdmin}}</p>
+ <p>Rol: {{user.role}}</p>
+ {{#if user.isAdmin}}
+ <p>Admin-DashBoard: <a href="/users/dashboard-admin">Ingresa</a></p>
+ {{/if}}
+ <div>
+  <a class="nav-link text-black text-uppercase" id="gopay" data-cart-id="{{user.cart._id}}" href="/api/carts/{{user.cart._id}}/purchase">Pagar</a>
+  <br>
+  <a class="nav-link text-black text-uppercase" href="/api/tickets/">Tickets</a>
+ </div>
+ <br>
+ <p>Cart_Id: {{user.cart._id}}</p>
+ {{#each user.cart.products}}
+ <p>Product_Id: {{product._id}}</p>
+ <p>Título: {{product.title}}</p>
+ <p>Descripción: {{product.description}}</p>
+ <p>Código: {{product.code}}</p>
+ <p>Precio: {{product.price}}</p>
+ <p>Status: {{product.status}}</p>
+ <p>Stock: {{product.stock}}</p>
+ <p>Categoría: {{product.category}}</p>
+ <p>Link_Img: {{product.thumbnails.[0]}}</p>
+ <p>Imágen<img src="{{product.thumbnails.[0]}}" class="card-img-top img-fluid img-thumbnails" alt="{{product.title}}"></p>
+ {{/each}}
+ <p><a href="/users/logout">Logout</a></p>
+</div>
+
+<script type="text/javascript" src="/javascript/payment.js"></script>
+<script type="text/javascript" src="/javascript/tickets.js"></script>

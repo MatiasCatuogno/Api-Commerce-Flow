@@ -1,0 +1,71 @@
+paths:
+  /api/email:
+    get:
+      operationId: sendEmail
+      tags: [Integrations]
+      summary: Enviar correo de demostración
+      description: Usa Nodemailer con Gmail y el mailOptions preconfigurado.
+      responses:
+        "200": {description: Correo enviado}
+        "500": {description: Error al enviar correo}
+  /api/email/attachments:
+    get:
+      operationId: sendEmailWithAttachments
+      tags: [Integrations]
+      summary: Enviar correo con adjunto inline
+      description: Envía HTML con imagen cid:logo desde src/public/assets/logo.png.
+      responses:
+        "200": {description: Correo enviado}
+        "500": {description: Error al enviar correo}
+  /api/sms:
+    get:
+      operationId: sendSMS
+      tags: [Integrations]
+      summary: Enviar SMS de demostración
+      description: Usa Twilio con el mensaje y destinatario preconfigurados.
+      responses:
+        "200": {description: SMS enviado}
+        "500": {description: Error de Twilio}
+  /api/mocks/mockingusers:
+    get:
+      operationId: generateMockUsers
+      tags: [Integrations]
+      summary: Generar usuario falso
+      description: Genera 1 usuario con Faker y lo inserta en MongoDB.
+      responses:
+        "200":
+          description: Usuario generado.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string, example: success}
+                  payload: {type: array, items: {$ref: '#/components/schemas/User'}}
+        "500": {description: Error al generar o insertar usuarios}
+  /api/loggerTest:
+    get:
+      operationId: loggerTest
+      tags: [Integrations]
+      summary: Probar niveles de logging
+      description: Ejecuta debug, http, info, warn, error y fatal.
+      responses:
+        "200":
+          description: Logs ejecutados.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  payload: {type: string, example: Logs ejecutados}
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        _id: {type: string}
+        first_name: {type: string}
+        last_name: {type: string}
+        email: {type: string}
+        password: {type: string}
+        role: {type: string, enum: [public, admin]}

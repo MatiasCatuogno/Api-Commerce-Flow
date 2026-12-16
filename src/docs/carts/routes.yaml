@@ -1,0 +1,102 @@
+domain: carts
+base_path: /api/carts
+source:
+  router: src/routes/cartsExtend_router.js
+  controller: src/controllers/carts_controller.js
+  service: src/services/services.js
+  dao: src/services/dao/mongo/classes/carts_dao.js
+  model: src/services/dao/mongo/models/carts_model.js
+routes:
+  - operation: get_all_carts
+    method: GET
+    path: /api/carts
+    controller: getCarts
+    service_call: CartsService.getCarts()
+    response: {status: 200, body: {status: Success, payload: array}}
+    errors: [CARTS_NOT_FOUNDED]
+  - operation: get_cart_by_id
+    method: GET
+    path: /api/carts/:cid
+    controller: getCartByIdController
+    path_params: {cid: MongoDB ObjectId}
+    service_call: CartsService.getCartById(cid)
+    response: {status: 200, body: {status: Success, payload: Cart}}
+    errors: [CART_NOT_FOUNDED]
+  - operation: create_cart
+    method: POST
+    path: /api/carts
+    controller: createCart
+    service_call: CartsService.createCart()
+    response: {status: 201, body: {status: Success, payload: Cart}}
+    errors: [ERROR_CREATING_CART]
+  - operation: add_product_to_cart
+    method: POST
+    path: /api/carts/:cid/product/:pid
+    controller: addProductToCartController
+    path_params: {cid: MongoDB ObjectId, pid: MongoDB ObjectId}
+    service_call: CartsService.addProductToCart(cid, pid)
+    behavior: Incrementa quantity si el producto ya existe; si no, agrega quantity 1.
+    response: {status: 200, body: {status: Success, payload: Cart}}
+    errors: [ERROR_ADDING_PRODUCT_ON_CART]
+  - operation: update_cart
+    method: PUT
+    path: /api/carts/:cid
+    controller: updateCartController
+    path_params: {cid: MongoDB ObjectId}
+    request_body:
+      required: [products]
+      products: array
+    service_call: CartsService.updateCart(cid, products)
+    response: {status: 200, body: {status: Success, payload: MongoDB update result}}
+    errors: [ERROR_UPDATING_CARTS]
+  - operation: update_product_quantity
+    method: PUT
+    path: /api/carts/:cid/product/:pid
+    controller: updateProductQuantityController
+    path_params: {cid: MongoDB ObjectId, pid: MongoDB ObjectId}
+    request_body:
+      required: [quantity]
+      quantity: number
+    service_call: CartsService.updateProductQuantity(cid, pid, quantity)
+    response: {status: 200, body: {status: Success, payload: Cart}}
+    errors: [ERROR_UPDATE_PRODUCT_QUANTITY]
+  - operation: clear_cart
+    method: DELETE
+    path: /api/carts/:cid
+    controller: deleteAllProductsFromCartController
+    path_params: {cid: MongoDB ObjectId}
+    service_call: CartsService.clearCart(cid)
+    response: {status: 200, body: {message: Carrito vaciado correctamente}}
+    errors: [ERROR_DELETING_ALL_PRODUCTS_FROM_CART]
+  - operation: delete_product_from_cart
+    method: DELETE
+    path: /api/carts/:cid/product/:pid
+    controller: deleteProductFromCartController
+    path_params: {cid: MongoDB ObjectId, pid: MongoDB ObjectId}
+    service_call: CartsService.deleteProductCart(cid, pid)
+    response: {status: 200, body: {status: Success, payload: Cart}}
+    errors: [ERROR_DELETING_PRODUCT_FROM_CART]
+  - operation: purchase_cart
+    method: GET
+    path: /api/carts/:cid/purchase
+    controller: purchaseCartController
+    path_params: {cid: MongoDB ObjectId}
+    authentication: req.user debe contener email y cart.
+    behavior:
+      - Revisa stock por producto.
+      - Reduce stock hasta la cantidad disponible.
+      - Conserva productos sin stock en el carrito.
+      - Vacía el carrito si todo fue comprado.
+      - Calcula amount con precio por cantidad.
+      - Genera ticket y redirige a /users/tickets/:tid.
+    service_calls:
+      - CartsService.getCartById(cid)
+      - ProductsService.checkStock(productId)
+      - ProductsService.reduceStock(productId, quantity)
+      - CartsService.updateCart(cid, productsNotAvailable)
+      - CartsService.clearCart(cid)
+      - TicketsService.generateTicketOrder(amount, purchaser)
+    response:
+      status: 302
+      location: /users/tickets/:ticketId
+    errors: [ERROR_PURCHASING_CART]

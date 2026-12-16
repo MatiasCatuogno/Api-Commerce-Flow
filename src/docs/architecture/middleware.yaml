@@ -1,0 +1,30 @@
+section: middleware_and_errors
+custom_router:
+  source: src/routes/custom/custom_router.js
+  methods: [get, post, put, delete]
+  responsibilities:
+    - Registers Express routes.
+    - handlePolicies validates JWT and role policies.
+    - generateCustomResponses attaches sendSuccess, sendInternalServerError, sendClientError, sendUnauthorizedError and sendForbiddenError.
+    - applyCallbacks catches async controller errors and sends status 500.
+renew_token:
+  source: src/middlewares/renewToken.js
+  behavior:
+    - Reads jwtCookieToken.
+    - Verifies JWT with JWT_PRIVATE_KEY.
+    - Renews when less than 24 hours remain.
+    - Writes decoded.user to req.user.
+    - Clears cookie on verification error.
+error_handler:
+  source: src/middlewares/errorHandler.js
+  behavior: Logs fatal error and returns statusCode or 500 with status, error and message.
+error_log_db_handler:
+  source: src/middlewares/errorLogDbHandler.js
+  behavior: Appends error metadata to src/logs/custom_errors.log.
+  note: Uses statusCode without defining it in the module.
+custom_error:
+  source: src/errors/CustomError.js
+  fields: [code, message]
+error_dictionary:
+  source: src/errors/errorDictionary.js
+  purpose: Spanish messages keyed by controller error code.

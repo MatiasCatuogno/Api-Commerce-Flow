@@ -1,0 +1,72 @@
+domain: user_views
+base_path: /users
+source:
+  router: src/routes/userViewExtend_router.js
+  controller: src/controllers/usersView_controller.js
+  dto: src/services/dto/current_dto.js
+routes:
+  - operation: error_view
+    method: GET
+    path: /users/error
+    policies: ["", PUBLIC, USER_PREMIUN, ADMIN]
+    controller: usersViewError
+    response: {status: 200, render: error}
+  - operation: login_view
+    method: GET
+    path: /users/login
+    policies: ["", PUBLIC, USER_PREMIUN, ADMIN]
+    controller: usersViewLogin
+    response: {status: 200, render: login}
+  - operation: logout
+    method: GET
+    path: /users/logout
+    policies: ["", PUBLIC, USER_PREMIUN, ADMIN]
+    controller: usersViewLogout
+    behavior: Destruye sesión y elimina connect.sid y jwtCookieToken.
+    response: {status: 302, location: /}
+  - operation: register_view
+    method: GET
+    path: /users/register
+    policies: ["", PUBLIC, USER_PREMIUN, ADMIN]
+    controller: usersViewRegister
+    response: {status: 200, render: register}
+  - operation: current_user_profile
+    method: GET
+    path: /users
+    policies: ["", PUBLIC, ADMIN]
+    authentication: passportCall(current)
+    controller: usersViewCurrent
+    dto: CurrentDto
+    response: {status: 200, render: profile, data: user}
+  - operation: admin_dashboard
+    method: GET
+    path: /users/dashboard-admin
+    policies: [ADMIN]
+    authentication: passportCall(current)
+    controller: usersViewDashboardAdmin
+    dto: CurrentDto
+    response: {status: 200, render: admin, data: user}
+  - operation: private_view
+    method: GET
+    path: /users/private
+    policies: [USER_PREMIUN, ADMIN]
+    authentication: passportCall(current)
+    controller: usersViewPrivate
+    response: {status: 200, render: admin, data: user}
+  - operation: all_tickets_view
+    method: GET
+    path: /users/tickets/
+    policies: [PUBLIC, USER_PREMIUN, ADMIN]
+    authentication: passportCall(current)
+    controller: usersViewCartTicketsPurchase
+    service_call: TicketsService.getTickets()
+    response: {status: 200, render: tickets, data: [user, cart, tickets]}
+  - operation: ticket_detail_view
+    method: GET
+    path: /users/tickets/:tid
+    policies: [PUBLIC, USER_PREMIUN, ADMIN]
+    authentication: passportCall(current)
+    controller: usersViewCartTicketPurchase
+    path_params: {tid: MongoDB ObjectId}
+    service_call: TicketsService.getTicketById(tid)
+    response: {status: 200, render: ticket, data: [user, cart, ticket]}

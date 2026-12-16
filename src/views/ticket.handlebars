@@ -1,0 +1,17 @@
+<div class="ticket-container">
+ <h1>Detalles del Ticket</h1>
+ <br>
+ <p><strong>Su Ticket de compra: </strong></p>
+ <p><strong>Carrito #Id:</strong> {{cart._id}}</p>
+ <p><strong>Ticket #Id:</strong> {{ticket._id}}</p>
+ <p><strong>Comprador:</strong> {{ticket.purchaser}}</p>
+ <p><strong>Monto Total:</strong> ${{ticket.amount}}</p>
+ <p><strong>Código:</strong> {{ticket.code}}</p>
+ <p><strong>Fecha de Compra:</strong> {{ticket.purchase_datetime}}</p>
+ <br>
+ <br>
+ <p><a href="/">Home</a> - <a href="/api/tickets">Tickets</a></p>
+ {{#if user.isAdmin}}
+  <p>Panel de Administrador: <a href="/users/dashboard-admin">Ingresar</a></p>
+ {{/if}}
+</div>

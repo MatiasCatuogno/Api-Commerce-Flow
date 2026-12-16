@@ -1,0 +1,39 @@
+domain: tickets
+base_path: /api/tickets
+source:
+  router: src/routes/ticketsExtend_router.js
+  controller: src/controllers/tickets_controller.js
+  service: src/services/services.js
+  dao: src/services/dao/mongo/classes/tickets_dao.js
+  model: src/services/dao/mongo/models/ticket_model.js
+routes:
+  - operation: get_all_tickets
+    method: GET
+    path: /api/tickets
+    controller: getAllTickets
+    service_call: TicketsService.getTickets()
+    response:
+      status: 200
+      body:
+        status: success
+        payload: array
+    errors: [TICKETS_NOT_FOUND]
+  - operation: get_ticket_by_id
+    method: GET
+    path: /api/tickets/:tid
+    controller: getTicketById
+    path_params:
+      tid: MongoDB ObjectId
+    service_call: TicketsService.getTicketById(tid)
+    response:
+      status: 200
+      body:
+        status: success
+        payload: Ticket
+    errors: [TICKET_NOT_FOUND]
+models:
+  Ticket:
+    code: string_generated
+    purchase_datetime: date
+    amount: number
+    purchaser: string_email

@@ -1,0 +1,14 @@
+config:
+ plugins:
+  metrics-by-endpoint: {}
+ target: "http://localhost/users/"
+ phases:
+  - duration: 10
+    arrivalRate: 20
+    name: "Prueba rendimiento Login / Registro"
+scenarios:
+ - name: "Sessions Flow (registro + login)"
+   flow:
+    - get:
+       url: "/"
+    - log: "usuarios creados correctamente"

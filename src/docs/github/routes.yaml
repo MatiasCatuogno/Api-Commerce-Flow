@@ -1,0 +1,22 @@
+domain: github_views
+base_path: /github
+source:
+  router: src/routes/githubExtend_router.js
+  controller: src/controllers/githubLoginView_controller.js
+routes:
+  - operation: github_login_view
+    method: GET
+    path: /github/login
+    controller: githubViewLogin
+    response:
+      status: 200
+      render: github-login
+  - operation: github_error_view
+    method: GET
+    path: /github/error
+    controller: githubViewError
+    response:
+      status: 200
+      render: error
+      data:
+        error: No se pudo autenticar usando GitHub!

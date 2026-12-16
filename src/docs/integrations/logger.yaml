@@ -1,0 +1,22 @@
+domain: logger_test
+base_path: /api/loggerTest
+source:
+  router: src/routes/loggersExtend_router.js
+  controller: src/controllers/logger_controller.js
+  logger: src/utils/utils.js
+route:
+  operation: exercise_logs
+  method: GET
+  path: /api/loggerTest
+  controller: loggerController
+  behavior: Ejecuta debug, http, info, warn, error y fatal.
+  response:
+    status: 200
+    body: {payload: Logs ejecutados}
+  logging_levels:
+    fatal: 0
+    error: 1
+    warn: 2
+    info: 3
+    http: 4
+    debug: 5

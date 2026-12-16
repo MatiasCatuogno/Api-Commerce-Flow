@@ -1,0 +1,130 @@
+paths:
+  /api/products:
+    get:
+      operationId: getAllProducts
+      tags: [Products]
+      summary: Obtener productos paginados
+      parameters:
+        - in: query
+          name: limit
+          schema: {type: integer, default: 10}
+        - in: query
+          name: page
+          schema: {type: integer, minimum: 1, default: 1}
+        - in: query
+          name: query
+          description: Filtra por categoría exacta.
+          schema: {type: string}
+        - in: query
+          name: sort
+          schema: {type: string, enum: [asc, desc], default: asc}
+      responses:
+        "200":
+          description: Lista paginada de productos.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string, example: Success}
+                  payload: {type: array, items: {$ref: '#/components/schemas/Product'}}
+                  totalPages: {type: integer}
+                  prevPage: {type: integer, nullable: true}
+                  nextPage: {type: integer, nullable: true}
+                  page: {type: integer}
+                  hasPrevPage: {type: boolean}
+                  hasNextPage: {type: boolean}
+                  prevLink: {type: string, nullable: true}
+                  nextLink: {type: string, nullable: true}
+        "500": {description: Error interno del servidor}
+    post:
+      operationId: addProduct
+      tags: [Products]
+      summary: Crear producto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, description, code, price, stock, category]
+              properties:
+                title: {type: string}
+                description: {type: string}
+                code: {type: string}
+                price: {type: number}
+                stock: {type: number}
+                category: {type: string}
+                thumbnails: {type: array, items: {type: string}}
+      responses:
+        "201":
+          description: Producto creado.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string, example: success}
+                  payload: {$ref: '#/components/schemas/Product'}
+        "400": {description: Datos incompletos}
+        "500": {description: Error interno del servidor}
+  /api/products/{id}:
+    get:
+      operationId: getProductById
+      tags: [Products]
+      summary: Obtener producto por ID
+      parameters:
+        - {in: path, name: id, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: Producto encontrado.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string, example: Success}
+                  payload: {$ref: '#/components/schemas/Product'}
+        "404": {description: Producto no encontrado}
+        "500": {description: Error interno del servidor}
+    put:
+      operationId: updateProduct
+      tags: [Products]
+      summary: Actualizar producto
+      parameters:
+        - {in: path, name: id, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Campos parciales del producto.
+      responses:
+        "200": {description: Producto actualizado}
+        "404": {description: Producto no encontrado}
+        "500": {description: Error interno del servidor}
+    delete:
+      operationId: deleteProduct
+      tags: [Products]
+      summary: Eliminar producto
+      parameters:
+        - {in: path, name: id, required: true, schema: {type: string}}
+      responses:
+        "200": {description: Producto eliminado}
+        "404": {description: Producto no encontrado}
+        "500": {description: Error interno del servidor}
+components:
+  schemas:
+    Product:
+      type: object
+      properties:
+        _id: {type: string}
+        title: {type: string}
+        description: {type: string}
+        code: {type: string}
+        price: {type: number}
+        status: {type: boolean}
+        stock: {type: number}
+        category: {type: string}
+        thumbnails: {type: array, items: {type: string}}

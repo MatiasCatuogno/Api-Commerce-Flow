@@ -1,0 +1,93 @@
+paths:
+  /users/error:
+    get:
+      operationId: usersErrorView
+      tags: [Users]
+      summary: Vista de error
+      responses:
+        "200": {description: Renderiza error.handlebars}
+  /users/login:
+    get:
+      operationId: usersLoginView
+      tags: [Users]
+      summary: Vista de login
+      responses:
+        "200": {description: Renderiza login.handlebars}
+  /users/logout:
+    get:
+      operationId: usersLogout
+      tags: [Users]
+      summary: Cerrar sesión
+      responses:
+        "302":
+          description: Destruye la sesión, elimina cookies y redirige a /.
+          headers:
+            Location: {schema: {type: string, example: /}}
+  /users/register:
+    get:
+      operationId: usersRegisterView
+      tags: [Users]
+      summary: Vista de registro
+      responses:
+        "200": {description: Renderiza register.handlebars}
+  /users:
+    get:
+      operationId: usersProfileView
+      tags: [Users]
+      summary: Perfil del usuario actual
+      security:
+        - cookieAuth: []
+      responses:
+        "200": {description: Renderiza profile.handlebars con CurrentDto}
+        "401": {description: Usuario no autenticado}
+        "500": {description: Error interno del servidor}
+  /users/dashboard-admin:
+    get:
+      operationId: usersAdminDashboard
+      tags: [Users]
+      summary: Dashboard de administrador
+      security:
+        - cookieAuth: []
+      responses:
+        "200": {description: Renderiza admin.handlebars}
+        "401": {description: Usuario no autenticado}
+        "403": {description: Rol insuficiente}
+        "500": {description: Error interno del servidor}
+  /users/private:
+    get:
+      operationId: usersPrivateView
+      tags: [Users]
+      summary: Vista privada para premium y administrador
+      security:
+        - cookieAuth: []
+      responses:
+        "200": {description: Renderiza admin.handlebars}
+        "401": {description: Usuario no autenticado}
+        "403": {description: Rol insuficiente}
+        "500": {description: Error interno del servidor}
+  /users/tickets/:
+    get:
+      operationId: usersTicketsView
+      tags: [Users]
+      summary: Vista de todos los tickets del usuario
+      security:
+        - cookieAuth: []
+      responses:
+        "200": {description: Renderiza tickets.handlebars}
+        "401": {description: Usuario no autenticado}
+        "404": {description: Tickets no encontrados}
+        "500": {description: Error interno del servidor}
+  /users/tickets/{tid}:
+    get:
+      operationId: usersTicketView
+      tags: [Users]
+      summary: Vista de detalle de ticket
+      security:
+        - cookieAuth: []
+      parameters:
+        - {in: path, name: tid, required: true, schema: {type: string}}
+      responses:
+        "200": {description: Renderiza ticket.handlebars}
+        "401": {description: Usuario no autenticado}
+        "404": {description: Ticket no encontrado}
+        "500": {description: Error interno del servidor}

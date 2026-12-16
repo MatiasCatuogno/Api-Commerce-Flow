@@ -1,0 +1,50 @@
+title: CommerceFlow API
+version: 1.0.0
+language: JavaScript ESM
+runtime: Node.js
+framework: Express 5
+persistence:
+  primary: MongoDB
+  library: Mongoose 9
+architecture:
+  entrypoint: src/index.js
+  routing: src/routes/*Extend_router.js
+  controllers: src/controllers/*.js
+  repositories: src/services/repository/*.js
+  daos: src/services/dao/mongo/classes/*.js
+  models: src/services/dao/mongo/models/*.js
+  middleware: src/middlewares/*.js
+  views: src/views/*.handlebars
+authentication:
+  strategies:
+    - local
+    - jwt
+    - github
+  token_cookie: jwtCookieToken
+  session_cookie: connect.sid
+api_prefixes:
+  - /
+  - /users
+  - /github
+  - /api/products
+  - /api/carts
+  - /api/sessions
+  - /api/tickets
+  - /api/email
+  - /api/sms
+  - /api/mocks
+  - /api/loggerTest
+  - /apidocs
+response_conventions:
+  success:
+    status: Success
+    payload: any
+  error:
+    status: Error
+    error: error name
+    message: descriptive message
+notes:
+  - Las rutas con policies [""] no aplican control de roles.
+  - Las rutas de vistas usan passportCall("current") para cargar req.user desde jwtCookieToken.
+  - Los controladores delegan persistencia a ProductsService, CartsService, TicketsService o UsersService.
+  - El archivo src/docs/Users/Users.yaml existente no representa todas las rutas actuales y no se usa como fuente de esta documentación.

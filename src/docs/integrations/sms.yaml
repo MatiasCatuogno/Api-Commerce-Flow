@@ -1,0 +1,20 @@
+domain: sms
+base_path: /api/sms
+source:
+  router: src/routes/smsExtend_router.js
+  controller: src/controllers/sms_controller.js
+  provider: Twilio
+route:
+  operation: send_sms
+  method: GET
+  path: /api/sms
+  controller: sendSMS
+  behavior: Envía el mensaje fijo configurado en twilioSMSOptions.
+  response:
+    status: 200
+    body: {message: Success!, payload: TwilioMessage}
+configuration:
+  TWILIO_ACCOUNT_SID: account SID
+  TWILIO_AUTH_TOKEN: auth token
+  TWILIO_SMS_NUMBER: sender number
+  TWILIO_TO_SMS_NUMBER: recipient number

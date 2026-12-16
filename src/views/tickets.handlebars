@@ -1,0 +1,18 @@
+<div class="ticket-container">
+ {{#if cart}}
+ <p><strong>Ticket del carrito: #id{{cart._id}}</strong></p>
+ {{/if}}
+ {{#each ticket}}
+ <p>Usuario: {{ticket.purchaser}}</p>
+ <p>Total: ${{ticket.amount}}</p>
+ <p>Code: {{ticket.code}}</p>
+ <p>Hora de la compra: {{ticket.purchase_datetime}}</p>
+ {{/each}}
+ <br>
+ <br>
+ <p><a href="/">Home</a> - <a href="/api/tickets">Tickets</a></p>
+ {{#if user.isAdmin}}
+ <p>Admin-DashBoard: <a href="/users/dashboard-admin">Ingresa</a></p>
+ {{/if}}
+ {{/if}}
+</div>

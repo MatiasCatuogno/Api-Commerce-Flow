@@ -1,0 +1,110 @@
+domain: products
+base_path: /api/products
+source:
+  router: src/routes/productsExtend_router.js
+  controller: src/controllers/products_controller.js
+  service: src/services/services.js
+  dao: src/services/dao/mongo/classes/products_dao.js
+  model: src/services/dao/mongo/models/products_model.js
+routes:
+  - operation: get_all_products
+    method: GET
+    path: /api/products
+    policies: none
+    controller: getAllProducts
+    query:
+      limit:
+        type: integer
+        default: 10
+      page:
+        type: integer
+        default: 1
+        minimum: 1
+      query:
+        type: string
+        description: Filtra por categoría exacta.
+      sort:
+        type: string
+        values: [asc, desc]
+        default: asc
+    service_call: ProductsService.getProducts(limit, page, query, sort)
+    response:
+      status: 200
+      body:
+        status: Success
+        payload: array
+        totalPages: integer
+        prevPage: integer_or_null
+        nextPage: integer_or_null
+        page: integer
+        hasPrevPage: boolean
+        hasNextPage: boolean
+        prevLink: string_or_null
+        nextLink: string_or_null
+    errors: [PRODUCTS_NOT_FOUNDED]
+  - operation: get_product_by_id
+    method: GET
+    path: /api/products/:id
+    policies: none
+    controller: getProductById
+    path_params:
+      id: MongoDB ObjectId
+    service_call: ProductsService.getProductById(id)
+    response:
+      status: 200
+      body:
+        status: Success
+        payload: Product
+    errors: [PRODUCT_NOT_FOUNDED]
+  - operation: create_product
+    method: POST
+    path: /api/products
+    policies: none
+    controller: addProduct
+    request_body:
+      required: [title, description, code, price, stock, category]
+      properties:
+        title: string
+        description: string
+        code: string
+        price: number
+        stock: number
+        category: string
+        thumbnails: array
+      behavior: status se fuerza a true.
+    service_call: ProductsService.addProduct(productData)
+    response:
+      status: 201
+      body:
+        status: success
+        payload: Product
+    errors: [ERROR_ADDING_PRODUCT]
+  - operation: update_product
+    method: PUT
+    path: /api/products/:id
+    policies: none
+    controller: updateProduct
+    path_params:
+      id: MongoDB ObjectId
+    request_body:
+      description: Campos parciales de producto; se aplica con $set.
+    service_call: ProductsService.updateProduct(id, updatedData)
+    response:
+      status: 200
+      body:
+        status: success
+        payload: MongoDB update result
+    errors: [PRODUCTS_NOT_UPDATED]
+  - operation: delete_product
+    method: DELETE
+    path: /api/products/:id
+    policies: none
+    controller: deleteProduct
+    path_params:
+      id: MongoDB ObjectId
+    service_call: ProductsService.deleteProduct(id)
+    response:
+      status: 200
+      body:
+        message: Producto eliminado correctamente
+    errors: [PRODUCT_NOT_FOUNDED]

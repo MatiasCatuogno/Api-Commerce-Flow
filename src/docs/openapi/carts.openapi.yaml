@@ -1,0 +1,159 @@
+paths:
+  /api/carts:
+    get:
+      operationId: getCarts
+      tags: [Carts]
+      summary: Obtener todos los carritos
+      responses:
+        "200":
+          description: Lista de carritos.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string, example: Success}
+                  payload: {type: array, items: {$ref: '#/components/schemas/Cart'}}
+        "500": {description: Error interno del servidor}
+    post:
+      operationId: createCart
+      tags: [Carts]
+      summary: Crear carrito vacío
+      responses:
+        "201":
+          description: Carrito creado.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string, example: Success}
+                  payload: {$ref: '#/components/schemas/Cart'}
+        "500": {description: Error interno del servidor}
+  /api/carts/{cid}:
+    get:
+      operationId: getCartById
+      tags: [Carts]
+      summary: Obtener carrito por ID
+      parameters:
+        - {in: path, name: cid, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: Carrito encontrado.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string, example: Success}
+                  payload: {$ref: '#/components/schemas/Cart'}
+        "404": {description: Carrito no encontrado}
+        "500": {description: Error interno del servidor}
+    put:
+      operationId: updateCart
+      tags: [Carts]
+      summary: Reemplazar productos del carrito
+      parameters:
+        - {in: path, name: cid, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [products]
+              properties:
+                products:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      product: {type: string}
+                      quantity: {type: number}
+      responses:
+        "200": {description: Carrito actualizado}
+        "404": {description: Carrito no encontrado}
+        "500": {description: Error interno del servidor}
+    delete:
+      operationId: clearCart
+      tags: [Carts]
+      summary: Vaciar todos los productos del carrito
+      parameters:
+        - {in: path, name: cid, required: true, schema: {type: string}}
+      responses:
+        "200": {description: Carrito vaciado}
+        "404": {description: Carrito no encontrado}
+        "500": {description: Error interno del servidor}
+  /api/carts/{cid}/product/{pid}:
+    post:
+      operationId: addProductToCart
+      tags: [Carts]
+      summary: Agregar producto al carrito
+      description: Incrementa quantity si ya existe; si no, agrega quantity 1.
+      parameters:
+        - {in: path, name: cid, required: true, schema: {type: string}}
+        - {in: path, name: pid, required: true, schema: {type: string}}
+      responses:
+        "200": {description: Producto agregado}
+        "404": {description: Carrito o producto no encontrado}
+        "500": {description: Error interno del servidor}
+    put:
+      operationId: updateProductQuantity
+      tags: [Carts]
+      summary: Actualizar cantidad de un producto
+      parameters:
+        - {in: path, name: cid, required: true, schema: {type: string}}
+        - {in: path, name: pid, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [quantity]
+              properties:
+                quantity: {type: number}
+      responses:
+        "200": {description: Cantidad actualizada}
+        "404": {description: Producto no encontrado en el carrito}
+        "500": {description: Error interno del servidor}
+    delete:
+      operationId: deleteProductFromCart
+      tags: [Carts]
+      summary: Eliminar producto del carrito
+      parameters:
+        - {in: path, name: cid, required: true, schema: {type: string}}
+        - {in: path, name: pid, required: true, schema: {type: string}}
+      responses:
+        "200": {description: Producto eliminado}
+        "404": {description: Producto no encontrado en el carrito}
+        "500": {description: Error interno del servidor}
+  /api/carts/{cid}/purchase:
+    get:
+      operationId: purchaseCart
+      tags: [Carts]
+      summary: Finalizar compra del carrito
+      description: Revisa stock, reduce inventario, conserva productos sin stock y genera un ticket.
+      parameters:
+        - {in: path, name: cid, required: true, schema: {type: string}}
+      responses:
+        "302":
+          description: Redirige a la vista del ticket generado.
+          headers:
+            Location:
+              schema: {type: string, example: /users/tickets/64abc123}
+        "404": {description: Carrito no encontrado}
+        "500": {description: Error interno del servidor}
+components:
+  schemas:
+    Cart:
+      type: object
+      properties:
+        _id: {type: string}
+        products:
+          type: array
+          items:
+            type: object
+            properties:
+              product: {$ref: '#/components/schemas/Product'}
+              quantity: {type: number, default: 1}

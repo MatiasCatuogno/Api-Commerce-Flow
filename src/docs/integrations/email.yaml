@@ -1,0 +1,28 @@
+domain: email
+base_path: /api/email
+source:
+  router: src/routes/emailExtend_router.js
+  controller: src/controllers/email_controller.js
+  transport: nodemailer Gmail SMTP
+routes:
+  - operation: send_email
+    method: GET
+    path: /api/email
+    controller: sendEmail
+    behavior: Envía mailOptions preconfigurado a GMAIL_ACCOUNT.
+    response:
+      status: 200
+      body: {message: Success!, payload: nodemailer_info}
+    errors: [EMAIL_COULDNT_BE_SENT]
+  - operation: send_email_with_attachment
+    method: GET
+    path: /api/email/attachments
+    controller: sendEmailWithAttachments
+    behavior: Envía HTML con imagen inline cid:logo desde src/public/assets/logo.png.
+    response:
+      status: 200
+      body: {message: Success!, paylaod: nodemailer_info}
+    errors: [EMAIL_COULDNT_BE_SENT]
+configuration:
+  GMAIL_ACCOUNT: account used by transporter and mail sender
+  GMAIL_APP_PASSWORD: app password used by transporter

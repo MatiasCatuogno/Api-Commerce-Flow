@@ -1,0 +1,58 @@
+section: mongo_models
+models:
+  Product:
+    source: src/services/dao/mongo/models/products_model.js
+    collection: products
+    fields:
+      title: String
+      description: String
+      code: String
+      price: Number
+      status: Boolean
+      stock: Number
+      category: String
+      thumbnails: Array
+    plugin: mongoose-paginate-v2
+  Cart:
+    source: src/services/dao/mongo/models/carts_model.js
+    collection: carts
+    fields:
+      products:
+        type: array
+        default: []
+        item:
+          product: ObjectId ref products
+          quantity: Number default 1
+    hook: pre find populates products.product
+  Ticket:
+    source: src/services/dao/mongo/models/ticket_model.js
+    collection: tickets
+    fields:
+      code:
+        type: String
+        unique: true
+        default: TICKET-{timestamp}-{random}
+      purchase_datetime:
+        type: Date
+        default: now
+      amount: Number
+      purchaser: String
+  User:
+    source: src/services/dao/mongo/models/user_model.js
+    collection: users
+    fields:
+      first_name: String
+      last_name: String
+      age: Number
+      email:
+        type: String
+        unique: true
+      password: String
+      loggedby: String
+      role:
+        type: String
+        default: public
+        enum: ["", public, admin]
+      cart:
+        type: ObjectId
+        ref: carts
