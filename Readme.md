@@ -47,4 +47,4 @@ Incluye una interfaz de demostración construida con Handlebars y actualización
 - Script: "artillery quick -c 20 -n 40 http://localhost:8080/ -o result.json"
 
 ## Documentación:
-- https://www.commerceflow.onrender.com/apidocs/
+- https://commerceflow-igk6.onrender.com/apidocs/
