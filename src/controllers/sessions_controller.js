@@ -104,7 +104,7 @@ export const current = async (req, res, next) => {
   const user = req.user;
 
   const currentUser = new CurrentDto({
-   name: user.first_name + " " + user.last_name,
+   name: user.name || user.first_name + " " + user.last_name,
    email: user.email,
    age: user.age || null,
    loggedby: user.loggedby,
