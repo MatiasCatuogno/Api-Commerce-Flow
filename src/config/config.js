@@ -7,7 +7,7 @@ program
  .option("-d", "Variable para debug", false)
  .option("-p <port>", "Puerto del servidor", 8080)
  .option("--persist <mode>", "Modo de persistencia", "mongodb")
- .option("--mode <mode>", "Modo de trabajo", "production")
+ .option("--mode <mode>", "Modo de trabajo", "development")
  .option("-u", "--username <username>", "Nombre de usuario", "No se a declarado ningún usuario")
 program.allowUnknownOption(true);
 
