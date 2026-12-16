@@ -1,6 +1,7 @@
 import { CustomError } from "../errors/CustomError.js";
 import { errorDictionary } from "../errors/errorDictionary.js";
 import userModel from "../services/dao/mongo/models/user_model.js";
+import CurrentDto from "../services/dto/current_dto.js";
 import { generateJWToken, isValidPassword } from "../utils/utils.js";
 
 export const github = async (req, res, next) => {
@@ -102,12 +103,22 @@ export const current = async (req, res, next) => {
  try {
   const user = req.user;
 
-  if(!user) {
+  const currentUser = new CurrentDto({
+   name: user.first_name + " " + user.last_name,
+   email: user.email,
+   age: user.age || null,
+   loggedby: user.loggedby,
+   isAdmin: user.role === "admin",
+   role: user.role,
+   cart: user.cart || null,
+  });
+
+  if(!currentUser) {
    throw new CustomError("USER_NOT_FOUND", errorDictionary.USER_NOT_FOUND);
   };
 
   req.logger.info("Acceso a información del usuario actual");
-  res.send({ status: "success", user });
+  res.send({ status: "success", currentUser });
  } catch (error) {
   next(error);
  };
