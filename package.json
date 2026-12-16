@@ -14,8 +14,8 @@
   "url": "https://github.com/matiascatuogno/Api-Commerce-Flow.git"
  },
  "scripts": {
-  "starts": "node ./src/index.js",
-  "start": "nodemon ./src/index.js",
+  "start": "node ./src/index.js",
+  "starts": "nodemon ./src/index.js",
   "test": "mocha ./test/**/*.test.js --exit"
  },
  "dependencies": {
